@@ -1,4 +1,9 @@
-"""farfield: small helpers for estimating long-range wireless power links."""
-from .link import spreading_fraction, log_loss_rate, rayleigh_distance
+"""farfield: small helpers for estimating long-range wireless power links.
+
+The derivations are in docs/farfield-notes.pdf.
+"""
+from .link import (C, spreading_fraction, log_loss_rate, rayleigh_distance, guided_power,
+                   efficiency, attenuation_length, half_distance, kappa_for_efficiency,
+                   leaked_power, total_loss, mean_loss_distance, stored_energy)
 
 __version__ = "0.1.0"
