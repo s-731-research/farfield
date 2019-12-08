@@ -1,0 +1,143 @@
+% farfield -- working notes on wireless power over long distances
+% build: pdflatex farfield-notes (twice)
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{pgfplots}\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+
+\newcommand\dd{\mathrm{d}}
+\newcommand\ff{\textsf{farfield}}
+
+\title{\ff: working notes on wireless power\\ over long distances}
+\author{s.}
+\date{v0.1 \quad December 2019}
+
+\begin{document}
+\maketitle
+
+\begin{quote}\small
+\textbf{Status.} These are notes, not a paper. Some of this is wrong; I don't know which part yet.
+The code in this repository does the arithmetic so I stop doing it on napkins.
+\end{quote}
+
+\section{Why bother}
+
+Most of what makes life better runs on electricity, and electricity reaches people through wires. Wires are
+the expensive part: they have to be built, kept up, and run to every place that needs them. A good way to send
+power through the air over long distances would make the last mile, and the last thousand miles, a lot cheaper.
+Everyone knows this. Nobody has done it. These notes are about why, and about the one way out I can see.
+
+\section{The baseline: spreading}
+
+Take a source that radiates a power $P_0$ evenly in all directions. At a distance $r$ that power is spread over
+a sphere of area $4\pi r^2$, so a receiver with aperture $A$ collects
+\begin{equation}
+  P(r) = \frac{A}{4\pi r^2}\,P_0\, e^{-\alpha r},
+  \label{eq:spread}
+\end{equation}
+where $\alpha$ accounts for absorption in whatever lies in between (air, rain, ground). The useful way to read
+this is through its \emph{logarithmic derivative}, the fraction of the power lost per metre:
+\begin{equation}
+  \frac{1}{P}\frac{\dd P}{\dd r} = -\left(\frac{2}{r} + \alpha\right).
+  \label{eq:lograte}
+\end{equation}
+There are two separate losses. The $\alpha$ term is the medium. The $2/r$ term is pure geometry: it is there
+in a perfect vacuum, and it never goes away.
+
+For scale: with $A = 1\,\mathrm{m^2}$ and $r = 1\,\mathrm{km}$, even with $\alpha = 0$, the receiver gets
+$A/(4\pi r^2) \approx 8\times10^{-8}$ of the power. That is the whole problem in one number.
+
+Pointing the energy helps only for a while. A beam of waist $w_0$ and wavelength $\lambda$ stays narrow for
+about the Rayleigh distance
+\begin{equation}
+  z_R = \frac{\pi w_0^2}{\lambda},
+\end{equation}
+and after that it spreads like (\ref{eq:spread}) again. At radio wavelengths ($\lambda \sim 1\,\mathrm{m}$,
+$w_0\sim 1\,\mathrm{m}$) that is a few metres. At optical wavelengths it is thousands of kilometres, which is why
+people beam power with lasers, but then $\alpha$ is the weather, and the weather wins.
+
+\section{The idea: a mode that does not spread}
+
+Light in an optical fibre does not spread: the fibre holds it in a guided mode, and the only loss is a small
+leak per metre. Suppose energy could be held in a mode like that \emph{without the fibre}: bound to something
+that is already there between source and receiver. Then the geometric term in (\ref{eq:lograte}) disappears,
+and what is left is a constant leak $\kappa$:
+\begin{equation}
+  \frac{\dd P}{\dd r} = -\kappa P .
+  \label{eq:ode}
+\end{equation}
+Separating variables, $\dd P / P = -\kappa\,\dd r$, and integrating from the source,
+\begin{equation}
+  \int_{P_0}^{P(r)} \frac{\dd P'}{P'} = -\kappa \int_0^r \dd r'
+  \quad\Longrightarrow\quad
+  P(r) = P_0\, e^{-\kappa r}.
+  \label{eq:exp}
+\end{equation}
+Two lengths fall out of this. The \emph{attenuation length} $L = 1/\kappa$ is the distance over which the power
+drops by a factor $e$, and the \emph{half-distance}, where half the power is left, is
+\begin{equation}
+  r_{1/2} = \frac{\ln 2}{\kappa} \approx 0.69\,L .
+\end{equation}
+The efficiency of a link of length $R$ is simply $\eta(R) = P(R)/P_0 = e^{-\kappa R}$.
+
+\paragraph{What it has to beat.} A high-voltage DC line loses roughly $3.5\,\%$ per $1000\,\mathrm{km}$. For
+a guided link to match it,
+\begin{equation}
+  e^{-\kappa \cdot 10^6\,\mathrm{m}} \ge 0.965
+  \quad\Longrightarrow\quad
+  \kappa \le \frac{-\ln 0.965}{10^6\,\mathrm{m}} \approx 3.6\times10^{-8}\,\mathrm{m^{-1}},
+\end{equation}
+that is, an attenuation length of about $28\,000\,\mathrm{km}$, most of the way round the planet.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.8\linewidth,height=6cm,xlabel={distance $r$ (km)},ylabel={$\eta = P(r)/P_0$},
+  xmin=0,xmax=5000,ymin=0.5,ymax=1.01,grid=major,grid style={gray!25},legend pos=south west,
+  legend style={font=\small,draw=none,fill=white,fill opacity=.85,text opacity=1},
+  every axis plot/.style={thick,domain=0:5000,samples=60}]
+  \addplot[black] {exp(-3.6e-8*1000*x)};          \addlegendentry{cable, $\kappa = 3.6\times10^{-8}$}
+  \addplot[black,dotted] {exp(-1.5e-7*1000*x)};   \addlegendentry{$\kappa = 1.5\times10^{-7}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Link efficiency (\ref{eq:exp}) for a few values of $\kappa$ (in $\mathrm{m^{-1}}$). On this scale,
+spreading (\ref{eq:spread}) would be a line on the floor.}
+\end{figure}
+
+\section{Where the energy goes}
+
+The power that leaks out per metre at distance $r$ is
+\begin{equation}
+  q(r) = -\frac{\dd P}{\dd r} = \kappa P_0\, e^{-\kappa r}.
+\end{equation}
+\paragraph{Total loss.} Over a link of length $R$,
+\begin{equation}
+  \int_0^R q(r)\,\dd r = \kappa P_0 \left[-\frac{e^{-\kappa r}}{\kappa}\right]_0^R = P_0\left(1 - e^{-\kappa R}\right),
+\end{equation}
+so $P_0 = P(R) + \text{(loss)}$, as it must. Nothing appears or disappears.
+
+\paragraph{Where, on average.} The mean distance at which leaked energy leaves the mode (for a long link) is,
+integrating by parts,
+\begin{equation}
+  \langle r \rangle = \frac{\int_0^\infty r\, q(r)\,\dd r}{\int_0^\infty q(r)\,\dd r}
+  = \kappa \int_0^\infty r\, e^{-\kappa r}\,\dd r
+  = \kappa\left( \Big[-\frac{r e^{-\kappa r}}{\kappa}\Big]_0^\infty + \frac{1}{\kappa}\int_0^\infty e^{-\kappa r}\dd r \right)
+  = \frac{1}{\kappa} = L .
+\end{equation}
+
+\paragraph{How much is in the channel.} If the energy moves along the mode at speed $v$, the energy per metre of
+channel is $u(r) = P(r)/v$, and the total energy held in a link of length $R$ at any moment is
+\begin{equation}
+  U(R) = \int_0^R \frac{P_0\, e^{-\kappa r}}{v}\,\dd r = \frac{P_0}{\kappa v}\left(1 - e^{-\kappa R}\right)
+  \;\xrightarrow{\;R\to\infty\;}\; \frac{P_0 L}{v}.
+\end{equation}
+For $P_0 = 1\,\mathrm{MW}$, $L = 2.8\times10^7\,\mathrm{m}$ and $v = c$, that is about $93\,\mathrm{kJ}$:
+a little less than a kettle uses in a minute. A working channel would carry a lot of power while holding very little
+energy at any one time. I like that. It means it can't do much damage if it fails.
+
+\end{document}
