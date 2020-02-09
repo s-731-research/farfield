@@ -43,7 +43,7 @@ def attenuation_length(kappa):
 
 def half_distance(kappa):
     """Distance at which half the power is left: ln 2 / kappa."""
-    return math.log10(2) / kappa
+    return math.log(2) / kappa
 
 
 def kappa_for_efficiency(eta, distance):

@@ -13,6 +13,11 @@ def test_spreading_one_km():
     assert math.isclose(ff.spreading_fraction(1000.0), 7.957747e-8, rel_tol=1e-6)
 
 
+def test_half_distance():
+    k = 6.3e-8
+    assert math.isclose(ff.guided_power(ff.half_distance(k), 1.0, k), 0.5)
+
+
 def test_total_loss_is_integral_of_leak():
     p0, k, R = 1e6, 6.3e-8, 2e6
     num = integrate(lambda r: ff.leaked_power(r, p0, k), 0.0, R)
