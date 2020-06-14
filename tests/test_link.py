@@ -38,3 +38,11 @@ def test_mean_loss_distance():
 def test_stored_energy_limit():
     p0, k = 1e6, ff.kappa_for_efficiency(0.965, 1e6)
     assert math.isclose(ff.stored_energy(math.inf, p0, k), 93_600, rel_tol=0.01)
+
+
+def test_optimal_frequency_is_a_minimum():
+    a, b = 1e-15, 1.0
+    f = ff.optimal_frequency(a, b)
+    k = ff.kappa_of_f(f, a, b)
+    assert math.isclose(k, ff.kappa_min(a, b))
+    assert ff.kappa_of_f(f * 1.01, a, b) > k < ff.kappa_of_f(f * 0.99, a, b)
