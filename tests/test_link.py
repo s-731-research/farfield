@@ -46,3 +46,10 @@ def test_optimal_frequency_is_a_minimum():
     k = ff.kappa_of_f(f, a, b)
     assert math.isclose(k, ff.kappa_min(a, b))
     assert ff.kappa_of_f(f * 1.01, a, b) > k < ff.kappa_of_f(f * 0.99, a, b)
+
+
+def test_receiver():
+    tau = 10.0
+    t90 = ff.time_to_fraction(0.9, tau)
+    assert math.isclose(t90, tau * math.log(10))
+    assert math.isclose(ff.stored(t90, 1.0, tau), 0.9 * tau)
