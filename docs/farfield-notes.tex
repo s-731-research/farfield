@@ -15,7 +15,7 @@
 
 \title{\ff: working notes on wireless power\\ over long distances}
 \author{s.}
-\date{v0.1 \quad December 2019}
+\date{v0.2 \quad June 2020}
 
 \begin{document}
 \maketitle
@@ -102,6 +102,7 @@ that is, an attenuation length of about $28\,000\,\mathrm{km}$, most of the way 
   legend style={font=\small,draw=none,fill=white,fill opacity=.85,text opacity=1},
   every axis plot/.style={thick,domain=0:5000,samples=60}]
   \addplot[black] {exp(-3.6e-8*1000*x)};          \addlegendentry{cable, $\kappa = 3.6\times10^{-8}$}
+  \addplot[black,dashed] {exp(-6.3e-8*1000*x)};   \addlegendentry{my best guess, $\kappa_{\min} = 6.3\times10^{-8}$ (\S5)}
   \addplot[black,dotted] {exp(-1.5e-7*1000*x)};   \addlegendentry{$\kappa = 1.5\times10^{-7}$}
 \end{axis}
 \end{tikzpicture}
@@ -139,5 +140,50 @@ channel is $u(r) = P(r)/v$, and the total energy held in a link of length $R$ at
 For $P_0 = 1\,\mathrm{MW}$, $L = 2.8\times10^7\,\mathrm{m}$ and $v = c$, that is about $93\,\mathrm{kJ}$:
 a little less than a kettle uses in a minute. A working channel would carry a lot of power while holding very little
 energy at any one time. I like that. It means it can't do much damage if it fails.
+
+\section{Choosing the frequency}
+
+$\kappa$ is not a constant of nature; it depends on the frequency $f$. Two effects pull in opposite directions.
+Absorption in the medium grows with frequency. Confinement gets worse as frequency drops: a long wave does not
+want to stay guided and leaks out of the mode. The simplest model with both:
+\begin{equation}
+  \kappa(f) = a f + \frac{b}{f}, \qquad a, b > 0 .
+  \label{eq:kf}
+\end{equation}
+The best frequency is where the derivative vanishes:
+\begin{equation}
+  \frac{\dd\kappa}{\dd f} = a - \frac{b}{f^2} = 0
+  \quad\Longrightarrow\quad
+  f^* = \sqrt{\frac{b}{a}},
+  \qquad
+  \frac{\dd^2\kappa}{\dd f^2} = \frac{2b}{f^3} > 0,
+\end{equation}
+so it is a minimum, and its value is
+\begin{equation}
+  \kappa_{\min} = \kappa(f^*) = 2\sqrt{ab}.
+\end{equation}
+With the coefficients fitted to my bench numbers (which I don't trust: $a \approx 10^{-15}\,\mathrm{m^{-1}Hz^{-1}}$,
+$b \approx 1\,\mathrm{Hz\,m^{-1}}$), this gives $f^* \approx 32\,\mathrm{MHz}$ and
+$\kappa_{\min} \approx 6.3\times10^{-8}\,\mathrm{m^{-1}}$. About twice the cable. Close. Annoyingly close.
+
+The thing that matters is $b$. Everything else is engineering, and $b$ is physics I don't have yet. If something
+could hold the mode at low frequency, $b \to 0$, then $\kappa_{\min} \to 0$, and the only limit left is the
+medium. Tesla seems to have thought the Earth itself could be part of the circuit. I used to think that was
+the romantic part of his work.
+
+\section{The receiving end}
+
+A receiver that stores what it gets (a battery, a capacitor bank) and loses its charge with a time constant
+$\tau$ obeys
+\begin{equation}
+  \frac{\dd E}{\dd t} = \eta P_0 - \frac{E}{\tau}, \qquad E(0) = 0,
+\end{equation}
+which has the solution
+\begin{equation}
+  E(t) = \eta P_0 \tau \left(1 - e^{-t/\tau}\right).
+\end{equation}
+It charges at the full received power $\eta P_0$ at first ($\dd E/\dd t$ at $t=0$), levels off at
+$E_\infty = \eta P_0 \tau$, and reaches $90\,\%$ of that after $t_{90} = \tau \ln 10 \approx 2.3\,\tau$.
+Nothing surprising here; I wrote it down so the code has a model of both ends.
 
 \end{document}
