@@ -1,5 +1,28 @@
 # farfield
 
-Notes and small helpers for long-range wireless power. Work in progress.
+Small helpers for estimating long-range wireless power links: how much power
+survives a given distance, where the rest goes, and what that means at the
+receiving end.
 
-Derivations: docs/farfield-notes.pdf
+The maths is in [`docs/farfield-notes.pdf`](docs/farfield-notes.pdf). The code
+mostly exists so I stop doing it on napkins.
+
+```
+pip install -e .
+python -m farfield 1000        # compare leak rates over a 1000 km link
+python -m pytest               # closed forms vs numerical integration
+```
+
+## What's in it
+
+| module | what |
+|---|---|
+| `farfield.link` | spreading, beams, guided-mode decay, losses, stored energy |
+| `farfield.tuning` | leak rate vs frequency, optimal frequency |
+| `farfield.receiver` | charging a receiver with a leak |
+
+Everything is plain Python and SI units. No dependencies.
+
+## Status
+
+Notes, not a paper. Some of this is wrong.
