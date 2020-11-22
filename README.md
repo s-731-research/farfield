@@ -10,6 +10,7 @@ mostly exists so I stop doing it on napkins.
 ```
 pip install -e .
 python -m farfield 1000        # compare leak rates over a 1000 km link
+python examples/sweep.py       # leak rate around the optimal frequency
 python -m pytest               # closed forms vs numerical integration
 ```
 
