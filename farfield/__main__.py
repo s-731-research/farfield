@@ -2,7 +2,7 @@
 import sys
 from . import efficiency, attenuation_length, kappa_for_efficiency, kappa_min
 
-BENCH_A, BENCH_B = 3e-15, 1.4   # fitted to the bench numbers. don't trust them.
+BENCH_A, BENCH_B = 1e-15, 1.0   # fitted to the bench numbers. don't trust them.
 
 
 def main(argv):
