@@ -8,4 +8,4 @@ from .link import (C, spreading_fraction, log_loss_rate, rayleigh_distance, guid
 from .tuning import kappa_of_f, optimal_frequency, kappa_min
 from .receiver import stored, time_to_fraction
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
