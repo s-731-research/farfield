@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "farfield"
-version = "0.4.0"
+version = "0.4.1"
 description = "Small helpers for estimating long-range wireless power links"
 requires-python = ">=3.8"
 authors = [{ name = "s", email = "s.farfield@proton.me" }]
