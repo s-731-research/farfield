@@ -27,3 +27,5 @@ Everything is plain Python and SI units. No dependencies.
 ## Status
 
 Notes, not a paper. Some of this is wrong.
+
+Unmaintained.
